@@ -26,10 +26,12 @@ College students get dozens of notices a week: placement drive mails, exam fee c
 | --- | --- |
 | Hosting, database, sign-in | **AWS Amplify Gen 3**: managed Postgres with row level security, email and password auth, one `aws amplifygen3 deploy` |
 | App | Next.js 16 (App Router), React 19, Tailwind CSS 4, shadcn/ui, Motion |
-| AI | Amazon Nova Lite on **Amazon Bedrock** through the AI SDK, with Gemini as a backup model (`AI_ORDER` picks the order) |
+| AI | AI SDK with Amazon Nova Lite on **Amazon Bedrock** and Gemini, tried in the order `AI_ORDER` gives. The live app uses Gemini first while Bedrock access is pending on the account |
 | Data | Two tables, `profiles` and `notices`, created by a migration in `migrations/`. Every row belongs to its owner and RLS policies only let users read and change their own rows |
 
-The whole project was built with the **AWS Amplify skill from the AWS Agent Toolkit**, which set up the Gen 3 project, the local stack (Postgres, auth and a mail catcher in Docker), the migration with its grants and RLS policies, and the deploy.
+The whole project was built with the **AWS Amplify skill from the AWS Agent Toolkit**, which set up the Gen 3 project, the local stack (Postgres, auth and a mail catcher in Docker), the migration with its grants and RLS policies, the secrets, the deploys and the custom domain. It runs in the Mumbai region (ap-south-1).
+
+![AWS Agent Toolkit with the aws-amplify skill](docs/agent-toolkit-proof.png)
 
 ### Flow
 
@@ -65,7 +67,7 @@ aws amplifygen3 deploy
 
 ## Safety and cost
 
-- Per user hourly limits on the AI routes (`EXTRACT_LIMIT_PER_HOUR`, `ASK_LIMIT_PER_HOUR`).
+- Per user and per IP hourly limits on the AI routes (`EXTRACT_LIMIT_PER_HOUR`, `ASK_LIMIT_PER_HOUR`) and a daily cap on all AI calls (`AI_DAILY_CAP`). Common chat questions are answered from the board with no AI call.
 - Row level security on every table, security headers on every page, no secrets in the browser.
 - Runs on the Amplify free plan. A notice costs a fraction of a cent with Nova Lite.
 
