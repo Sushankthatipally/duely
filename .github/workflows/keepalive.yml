@@ -1,0 +1,22 @@
+name: Keep the backend awake
+
+# The Amplify free plan pauses a backend after 7 days without use.
+# This signs in to the demo account every 2 days so the live app stays up.
+on:
+  schedule:
+    - cron: "17 3 */2 * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --ignore-scripts @aws-amplifygen3/backend-client-js
+      - run: node scripts/keepalive.mjs
+        env:
+          AMPLIFY_BACKEND_URL: ${{ secrets.AMPLIFY_BACKEND_URL }}
+          AMPLIFY_BACKEND_PUBLISHABLE_KEY: ${{ secrets.AMPLIFY_BACKEND_PUBLISHABLE_KEY }}
