@@ -66,7 +66,7 @@ async function seedOnce(userId: string) {
       links: [{ label: "Apply", url: "https://example.org/scholarship" }], compensation: "Rs. 50,000", location: null, notes: [],
     },
     {
-      kind: "event", title: "Smart India style internal hackathon", organisation: "Innovation Cell",
+      kind: "event", title: "Campus innovation hackathon", organisation: "Innovation Cell",
       summary: "A 24 hour college hackathon. Form a team of 4 to 6 and submit your idea before the deadline to be shortlisted.",
       timeline: [{ label: "Idea submission", date: day(6), time: "18:00", kind: "deadline" }, { label: "Hackathon starts", date: day(14), time: "09:00", kind: "event" }],
       eligibility: { minCgpa: null, maxBacklogs: null, branches: [], gradYears: [], other: ["Teams of 4 to 6 students"] },
