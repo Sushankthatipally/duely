@@ -5,6 +5,7 @@ Every notice, turned into a plan.
 College students get dozens of notices a week: placement drive mails, exam fee circulars, scholarship posts and WhatsApp forwards. The dates and rules are buried in long text, and missing one deadline can cost a job offer. duely reads the notice for you and turns it into a plan you can act on.
 
 **Live:** https://duely.sushank.dev
+**Demo video:** https://vimeo.com/1254966035
 **Demo login:** `demo@duely.app` / `admin123` (or press "Try the demo")
 
 ## What it does
