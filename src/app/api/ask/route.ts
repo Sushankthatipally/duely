@@ -1,7 +1,7 @@
 import { generateText } from "ai";
 import { z } from "zod";
 import { withFallback } from "@/lib/ai";
-import { allow, currentUserId } from "@/lib/server-guard";
+import { allowAi, currentUserId } from "@/lib/server-guard";
 
 export const maxDuration = 60;
 
@@ -20,9 +20,8 @@ Notices marked done or skipped are finished: leave them out unless the student a
 export async function POST(request: Request) {
   const userId = await currentUserId();
   if (!userId) return Response.json({ error: "Please sign in first." }, { status: 401 });
-  if (!allow(`ask:${userId}`, Number(process.env.ASK_LIMIT_PER_HOUR ?? 30))) {
-    return Response.json({ error: "That's a lot of questions this hour. Try again in a little while." }, { status: 429 });
-  }
+  const blocked = await allowAi("ask", userId);
+  if (blocked) return Response.json({ error: blocked }, { status: 429 });
   const parsed = Body.safeParse(await request.json().catch(() => ({})));
   if (!parsed.success) return Response.json({ error: "Ask a question about your notices." }, { status: 400 });
   const { question, board, history } = parsed.data;

@@ -3,7 +3,7 @@ import { Loader2, MessageCircleQuestion, Send, Sparkles, X } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { localAnswer } from "@/lib/local-answer";
+import { isCommonQuestion, localAnswer } from "@/lib/local-answer";
 import { boardDigest } from "@/lib/share";
 import type { Notice, Profile } from "@/lib/types";
 
@@ -22,12 +22,18 @@ export function AskDuely({ notices, profile }: { notices: Notice[]; profile: Pro
     const next: Msg[] = [...msgs, { role: "user", content: question.trim() }];
     setMsgs(next);
     setQ("");
+    // Common questions are answered from the board right away, with no AI call.
+    if (isCommonQuestion(question)) {
+      setMsgs([...next, { role: "assistant", content: localAnswer(question, notices, profile) }]);
+      setTimeout(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), 50);
+      return;
+    }
     setBusy(true);
     try {
       const res = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question: question.trim(), board: boardDigest(notices, profile), history: msgs.slice(-8) }) });
       const body = await res.json().catch(() => ({}));
-      if (res.status === 429 || res.status === 401) setMsgs([...next, { role: "assistant", content: body.error ?? "Please try again later." }]);
+      if (res.status === 401) setMsgs([...next, { role: "assistant", content: body.error ?? "Please sign in again." }]);
       else setMsgs([...next, { role: "assistant", content: res.ok && body.answer ? body.answer : localAnswer(question, notices, profile) }]);
     } catch {
       setMsgs([...next, { role: "assistant", content: localAnswer(question, notices, profile) }]);

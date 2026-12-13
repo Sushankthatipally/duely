@@ -6,6 +6,11 @@ import type { Notice, Profile } from "./types";
 const open = (ns: Notice[]) => ns.filter((n) => n.status !== "done" && n.status !== "skipped");
 const short = (d: Date) => d.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short" });
 
+/** True when the question is one the board can answer without AI. */
+export function isCommonQuestion(q: string): boolean {
+  return /eligib|qualif|can i apply|document|keep ready|carry|bring|overdue|missed|late|first|priorit|should i do|today|tomorrow|this week|next week|this month|due|deadline|upcoming/i.test(q);
+}
+
 /** Answers the common questions straight from the board, with no AI call. Used when the model is unavailable. */
 export function localAnswer(q: string, notices: Notice[], profile: Profile | null): string {
   const s = q.toLowerCase();

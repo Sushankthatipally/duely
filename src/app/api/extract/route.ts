@@ -2,7 +2,7 @@ import { generateText, Output, type UserContent } from "ai";
 import { z } from "zod";
 import { withFallback } from "@/lib/ai";
 import { ExtractedSchema } from "@/lib/extract-schema";
-import { allow, currentUserId } from "@/lib/server-guard";
+import { allowAi, currentUserId } from "@/lib/server-guard";
 
 export const maxDuration = 60;
 
@@ -10,8 +10,6 @@ const Body = z.object({
   text: z.string().max(20_000).optional(),
   image: z.object({ data: z.string().max(6_000_000), mediaType: z.enum(["image/png", "image/jpeg", "image/webp"]) }).optional(),
 });
-
-const LIMIT = Number(process.env.EXTRACT_LIMIT_PER_HOUR ?? 20);
 
 const INSTRUCTIONS = `You read notices that college students receive: placement drive mails, internship posts, exam and fee circulars,
 scholarship announcements and WhatsApp forwards. Turn the notice into structured data so the student never misses a step.
@@ -33,7 +31,8 @@ function clean<T>(v: T): T {
 export async function POST(request: Request) {
   const userId = await currentUserId();
   if (!userId) return Response.json({ error: "Please sign in to read notices." }, { status: 401 });
-  if (!allow(`extract:${userId}`, LIMIT)) return Response.json({ error: "You've read a lot of notices this hour. Try again in a little while." }, { status: 429 });
+  const blocked = await allowAi("extract", userId);
+  if (blocked) return Response.json({ error: blocked }, { status: 429 });
 
   const parsed = Body.safeParse(await request.json().catch(() => ({})));
   if (!parsed.success || (!parsed.data.text?.trim() && !parsed.data.image)) {

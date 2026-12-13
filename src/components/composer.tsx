@@ -34,7 +34,8 @@ export function Composer({ onExtracted, busy, setBusy }: {
 
   const run = async () => {
     if (busy || (!text.trim() && !image)) return;
-    const isSample = !image && text.trim() === sampleText.trim();
+    const isSample = !image && !!sampleText && text.trim() === sampleText.trim();
+    if (isSample) { onExtracted(sampleExtraction(), text.trim()); setText(""); setSampleText(""); return; }
     setBusy(true);
     setError(null);
     try {
@@ -45,7 +46,6 @@ export function Composer({ onExtracted, busy, setBusy }: {
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
-        if (isSample && res.status >= 500) { onExtracted(sampleExtraction(), text.trim()); setText(""); return; }
         throw new Error(body.error ?? "Something went wrong. Try again.");
       }
       onExtracted(body.extracted as Extracted, text.trim());
